@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a1162b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23a1162b'/%3E%3Cpath d='M50 80 20 50a17 17 0 0 1 30-22 17 17 0 0 1 30 22z' fill='%23fff'/%3E%3C/svg%3E">
+<title>Ambulatorio · smartphone</title>
+<!-- Pagina di consultazione per smartphone dell'Ambulatorio Cardiologico.
+     Non contiene dati e non invia dati: la regola di sicurezza qui sopra (Content-Security-Policy) vieta qualunque collegamento di rete.
+     I dati arrivano dal file mobile.dati scelto dall'utente e vengono decifrati solo nella memoria del telefono. -->
+<style>
+:root{--acc:#a1162b;--acc2:#f8e7ea;--ink:#1d2430;--mut:#6a7380;--line:#e3e6ea;--bg:#f4f5f7;--warn:#9a5b00;--ok:#1a7f37}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:7px 11px;font-size:15px}
+main{padding:12px 12px 110px;max-width:720px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px}
+.btn{display:block;width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:13px 14px;font-size:16px;text-align:center;margin:8px 0}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.sm{display:inline-block;width:auto;padding:7px 12px;font-size:14px;margin:0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=password],input[type=search],input[type=text],input[type=date],input[type=time],textarea{width:100%;border:1px solid #cfd4da;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.muted{color:var(--mut)}.small{font-size:13px}.err{color:#b00020}.warn{color:var(--warn)}
+.list .it{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.list .nm{font-weight:600}
+.list .sub{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:600}
+.pill.g{border-color:#9aa3ad;color:#47505a;font-weight:500}
+.allergy{background:#fdecee;border-color:#f3b3bd}
+.allergy b{color:#b00020}
+.ter li{margin:2px 0}
+ul{margin:4px 0;padding-left:20px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:15px}
+.kv span:nth-child(odd){color:var(--mut)}
+.pre{white-space:pre-wrap}
+.ct{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.ct:first-of-type{border-top:0;margin-top:0;padding-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+td.v{font-weight:600;text-align:right;white-space:nowrap}
+td.d{color:var(--mut);font-size:13px;text-align:right;white-space:nowrap}
+.fab{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:696px;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.stale{background:#fff3cd;border:1px solid #e0b400;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.drug{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0}
+.drug .nm{font-weight:600}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;border:1px solid #cfd4da;background:#fff;border-radius:9px;padding:8px 4px;font-size:14px}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg button.on.ok{background:#47505a;border-color:#47505a}
+.drug.sosp .nm{text-decoration:line-through;color:var(--mut)}
+.drug input{margin-top:6px}
+.badge{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.center{text-align:center}
+.big{font-size:20px;font-weight:700;margin:4px 0}
+a.call{color:inherit}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Ambulatorio</h1><span id="hbtn"></span></header>
+<main id="m"></main>
+<input type="file" id="fpick" class="hidden">
+<script>
+'use strict';
+/* ---------- stato (solo in memoria) ---------- */
+const S={env:null,fname:'',key:null,data:null,scr:'start',pid:null,q:'',draft:null,sent:[],lastAct:Date.now(),hiddenAt:0};
+const LOCK_MIN=5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+const fmtDT=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('it-IT')+' ore '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function age(b){if(!b)return null;const x=new Date(b),y=new Date();let a=y.getFullYear()-x.getFullYear();const m=y.getMonth()-x.getMonth();if(m<0||(m===0&&y.getDate()<x.getDate()))a--;return a}
+const pname=p=>((p.c||'')+' '+(p.n||'')).trim()||'(senza nome)';
+const terLine=t=>t.f+(t.d?' '+t.d:'');
+function rid(){const a=crypto.getRandomValues(new Uint8Array(10));return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- cifratura: identica al programma del PC (PBKDF2-SHA256 310000, AES-GCM 256) ---------- */
+const TE=new TextEncoder(),TD=new TextDecoder();
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encBytes(buf,key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out}
+async function decBytes(buf,key){const a=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))}
+
+/* ---------- navigazione (il tasto «indietro» di Android funziona) ---------- */
+function go(scr,extra){Object.assign(S,extra||{});S.scr=scr;history.pushState({scr,pid:S.pid},'');render();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(!S.data){render();return}
+ if(S.scr==='nota'&&S.draft&&draftDirty()&&!confirm('Uscire dalla nota senza salvarla?')){history.pushState({scr:'nota'},'');return}
+ const st=e.state||{scr:'list'};S.scr=st.scr==='nota'&&!S.draft?'paz':(st.scr||'list');if(st.pid)S.pid=st.pid;if(S.scr==='start'||S.scr==='pw')S.scr='list';render()});
+
+/* ---------- blocco automatico ---------- */
+['touchstart','keydown','scroll','click'].forEach(ev=>addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(S.data&&Date.now()-S.lastAct>LOCK_MIN*60e3)lock('Bloccato dopo '+LOCK_MIN+' minuti di inattività.')},10e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)S.hiddenAt=Date.now();else if(S.data&&S.hiddenAt&&Date.now()-S.hiddenAt>LOCK_MIN*60e3)lock('Bloccato dopo '+LOCK_MIN+' minuti fuori dalla pagina.')});
+function lock(msg){S.key=null;S.data=null;S.draft=null;S.pid=null;S.q='';S.msg=msg||'';S.scr=S.env?'pw':'start';render()}
+
+/* ---------- apertura del file ---------- */
+$('#fpick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.app!=='ambulatorio-cardiologico'||o.tipo!=='mobile'||!o.data||!o.salt)throw 0;S.env=o;S.fname=f.name;S.msg='';S.scr='pw';render()}
+ catch(x){S.msg='Questo non è un file «mobile.dati» del programma. Scegli il file giusto dalla cartella di Google Drive.';S.scr='start';render()}});
+async function unlock(ev){ev.preventDefault();const pw=$('#pw').value;const m=$('#pwmsg');if(!pw)return;m.textContent='Verifica della password…';m.className='small muted';
+ try{const key=await deriveKey(pw,unb64(S.env.salt),S.env.iter);let d;try{d=JSON.parse(TD.decode(await decBytes(unb64(S.env.data),key)))}catch(x){m.textContent='Password errata.';m.className='small err';$('#pw').select();return}
+  S.key=key;S.data=d;S.msg='';S.lastAct=Date.now();history.replaceState({scr:'list'},'');S.scr='list';render()}
+ catch(x){m.textContent='Errore: '+(x.message||x);m.className='small err'}}
+
+/* ---------- schermate ---------- */
+function header(t,btns){$('#ttl').textContent=t;$('#hbtn').innerHTML=btns||''}
+function render(){const m=$('#m');
+ if(!S.env||S.scr==='start'){header('Ambulatorio · smartphone');m.innerHTML=`
+  <div class="card center"><div class="big">♥ Ambulatorio</div><p class="muted">Consultazione dei pazienti e note di contatto telefonico</p>
+  ${S.msg?`<p class="err">${esc(S.msg)}</p>`:''}
+  <button class="btn pri" onclick="$('#fpick').click()">Apri «mobile.dati» da Google Drive</button>
+  <p class="small muted">Nella finestra che si apre tocca ☰ → <b>Drive</b>, poi la cartella dello smartphone e il file <b>mobile.dati</b>.</p></div>
+  <div class="card small muted">I dati vengono decifrati solo nella memoria di questo telefono e spariscono quando chiudi la pagina o dopo ${LOCK_MIN} minuti di inattività. La pagina non può inviare dati a nessuno.</div>`;return}
+ if(!S.data){header('Sblocca');const old=(Date.now()-Date.parse(S.env.creato))/36e5;m.innerHTML=`
+  <div class="card"><p class="small muted" style="margin:0">File: <b>${esc(S.fname)}</b><br>Dati aggiornati al <b>${fmtDT(S.env.creato)}</b></p>
+  ${old>24?`<p class="small warn">Il file ha più di un giorno: se hai lavorato al PC dopo, aspetta che Google Drive lo sincronizzi.</p>`:''}
+  ${S.msg?`<p class="small warn">${esc(S.msg)}</p>`:''}
+  <form onsubmit="unlock(event)"><label>Password dell'archivio</label><input type="password" id="pw" autocomplete="current-password" autofocus>
+  <div id="pwmsg" class="small"></div><button class="btn pri">Sblocca</button></form>
+  <button class="btn" onclick="$('#fpick').click()">Scegli un altro file</button></div>`;setTimeout(()=>$('#pw')?.focus(),50);return}
+ if(S.scr==='paz')return renderPaz();
+ if(S.scr==='nota')return renderNota();
+ renderList()}
+
+function renderList(){header('Pazienti',`<button onclick="lock()">🔒</button>`);
+ const D=S.data,old=(Date.now()-Date.parse(D.creato))/36e5;
+ $('#m').innerHTML=`${old>24?`<div class="stale">Dati aggiornati al <b>${fmtDT(D.creato)}</b>: potrebbero non essere gli ultimi.</div>`:`<p class="small muted" style="margin:0 0 8px">Dati aggiornati al ${fmtDT(D.creato)}${D.archivio?' · '+esc(D.archivio):''}</p>`}
+ <input type="search" id="q" placeholder="Cerca cognome, nome, telefono, CF…" value="${esc(S.q)}" oninput="S.q=this.value;listBody()" autocomplete="off">
+ <div class="card list" id="lb" style="margin-top:10px;padding:2px 12px"></div>`;listBody()}
+function listBody(){const q=norm(S.q).trim(),w=q.split(/\s+/).filter(Boolean),dig=q.replace(/\D/g,'');
+ let L=S.data.pazienti.filter(p=>{if(!w.length)return true;const h=norm(pname(p)+' '+(p.n||'')+' '+(p.c||'')+' '+p.cf);return w.every(x=>h.includes(x))||(dig.length>=4&&String(p.tel||'').replace(/\D/g,'').includes(dig))});
+ L.sort(w.length?(a,b)=>pname(a).localeCompare(pname(b),'it'):(a,b)=>((b.vis[0]||[''])[0]).localeCompare((a.vis[0]||[''])[0])||pname(a).localeCompare(pname(b),'it'));
+ const n=L.length;L=L.slice(0,80);
+ $('#lb').innerHTML=(n?'':'<p class="muted">Nessun paziente trovato.</p>')+L.map(p=>{const a=age(p.nas);return `<div class="it" onclick="go('paz',{pid:'${p.id}'})"><div style="flex:1"><div class="nm">${esc(pname(p))}${sent(p.id).length?' <span class="badge">📞 nota nuova</span>':''}</div>
+ <div class="sub">${a!=null?a+' anni':''}${p.s?' · '+esc(p.s):''}${p.vis[0]?' · ultimo accesso '+fmtD(p.vis[0][0]):''}</div></div><span class="muted">›</span></div>`}).join('')
+ +(n>80?`<p class="small muted">Mostrati 80 su ${n}: scrivi per restringere.</p>`:'')+(!w.length&&n?'<p class="small muted">Ordinati per ultimo accesso.</p>':'')}
+const sent=pid=>S.sent.filter(x=>x.pid===pid);
+const P=()=>S.data.pazienti.find(p=>p.id===S.pid);
+function txtBlock(t){return `<div class="pre">${esc(t)}</div>`}
+function terList(a){return a&&a.length?`<ul class="ter">${a.map(t=>`<li>${esc(terLine(t))}</li>`).join('')}</ul>`:'<span class="muted">—</span>'}
+const same=(a,b)=>JSON.stringify((a||[]).map(t=>[norm(t.f),norm(t.d)]))===JSON.stringify((b||[]).map(t=>[norm(t.f),norm(t.d)]));
+function renderPaz(){const p=P();if(!p){S.scr='list';return renderList()}
+ header(pname(p),`<button onclick="lock()">🔒</button>`);const a=age(p.nas),uv=p.uv;
+ const tel=String(p.tel||'').split(/[;,/]| - /).map(s=>s.trim()).filter(s=>s.replace(/\D/g,'').length>=6);
+ $('#m').innerHTML=`
+ <div class="card"><div class="big" style="font-size:19px">${esc(pname(p))}</div>
+  <div class="muted">${a!=null?a+' anni':''}${p.nas?' · nato/a il '+fmtD(p.nas):''}${p.s?' · '+esc(p.s):''}</div>
+  ${tel.length?`<div class="row" style="margin-top:8px">${tel.map(t=>`<a class="btn sm" href="tel:${esc(t.replace(/[^\d+]/g,''))}">📞 ${esc(t)}</a>`).join('')}</div>`:''}</div>
+ ${(()=>{const neg=!p.all||/^\s*(nessun|nega|nka|non\s+(note|riferit|segnalat)|assenti)/i.test(p.all);return `<div class="card ${neg?'':'allergy'}"><h2>Allergie</h2>${p.all?(neg?esc(p.all):`<b>${esc(p.all)}</b>`):'<span class="muted">Nessuna segnalata</span>'}</div>`})()}
+ ${sent(p.id).map(x=>`<div class="card" style="border-color:#e0b400"><h2>📞 Nota scritta ora (da importare sul PC)</h2><div class="small muted">${fmtD(x.data)} ore ${esc(x.ora)}</div>${x.not?txtBlock(x.not):''}${x.val?txtBlock(x.val):''}${x.ind?txtBlock(x.ind):''}${(x.ops||[]).length?'<div class="small">Terapia: '+x.ops.map(opTxt).join('; ')+'</div>':''}</div>`).join('')}
+ <div class="card"><h2>Terapia in corso</h2>${terList(p.ter)}
+  ${uv&&!uv.em&&uv.tc.length&&!same(uv.tc,p.ter)?`<p class="small warn" style="margin:8px 0 2px">Terapia consigliata nella visita del ${fmtD(uv.d)} (referto non emesso):</p>${terList(uv.tc)}`:''}</div>
+ ${p.pat.length||p.fdr.length?`<div class="card"><h2>Patologie e fattori di rischio</h2>${p.pat.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}${p.fdr.map(t=>`<span class="pill g">${esc(t)}</span>`).join('')}</div>`:''}
+ ${uv?`<div class="card"><h2>Ultima visita · ${fmtD(uv.d)}</h2>${uv.pa||uv.fc||uv.peso?`<div class="small muted">${[uv.pa?'PA '+esc(uv.pa)+' mmHg':'',uv.fc?'FC '+esc(uv.fc)+' bpm':'',uv.peso?'Peso '+esc(uv.peso)+' kg':''].filter(Boolean).join(' · ')}</div>`:''}
+  ${uv.conc?`<label>Conclusioni</label>${txtBlock(uv.conc)}`:''}${uv.ind?`<label>Indicazioni e follow-up</label>${txtBlock(uv.ind)}`:''}${!uv.conc&&!uv.ind?'<span class="muted">Conclusioni non compilate</span>':''}</div>`:''}
+ ${p.ct.length?`<div class="card"><h2>Contatti</h2>${p.ct.slice(0,6).map(c=>`<div class="ct"><b>${fmtD(c.d)}</b> <span class="small muted">${esc(c.m)}${c.tel?' · dal telefono':''}</span>
+  ${c.not?txtBlock(c.not):''}${c.val?`<div class="small muted" style="margin-top:4px">Valutazione</div>${txtBlock(c.val)}`:''}${c.ind?`<div class="small muted" style="margin-top:4px">Indicazioni</div>${txtBlock(c.ind)}`:''}</div>`).join('')}</div>`:''}
+ ${p.lab.length?`<div class="card"><h2>Ultimi esami</h2><table>${p.lab.map(([l,v,u,d,c])=>`<tr><td>${esc(l)}</td><td class="v">${esc(v)} <span class="small muted" style="font-weight:400">${esc(u)}</span>${c?' <span class="small muted">calc.</span>':''}</td><td class="d">${fmtD(d)}</td></tr>`).join('')}</table></div>`:''}
+ ${p.rem?`<div class="card"><h2>Anamnesi remota</h2>${txtBlock(p.rem)}</div>`:''}
+ ${p.note?`<div class="card"><h2>Note</h2>${txtBlock(p.note)}</div>`:''}
+ <div class="card"><h2>Anagrafica</h2><div class="kv">${[['CF',p.cf],['Email',p.em],['Residenza',p.ind],['Medico',p.med]].filter(x=>x[1]).map(([k,v])=>`<span>${k}</span><span>${esc(v)}</span>`).join('')||'<span class="muted">—</span>'}</div></div>
+ ${p.vis.length?`<div class="card"><h2>Accessi</h2><div class="small">${p.vis.map(v=>fmtD(v[0])+' '+esc(v[1])).join('<br>')}</div></div>`:''}
+ <button class="btn pri fab" onclick="newNota()">+ Contatto telefonico</button>`}
+
+/* ---------- nota di contatto telefonico ---------- */
+function newNota(){const p=P();S.draft={data:todayISO(),ora:nowHM(),not:'',val:'',ind:'',rows:p.ter.map(t=>({f:t.f,d0:t.d,d:t.d,st:'='})),add:[]};go('nota')}
+function draftDirty(){const d=S.draft;return !!d&&(d.not||d.val||d.ind||d.add.some(a=>a.f)||d.rows.some(r=>r.st!=='='))}
+function ops(){const d=S.draft,o=[];for(const r of d.rows){if(r.st==='sosp')o.push({op:'sosp',f:r.f,d0:r.d0});else if(r.st==='mod'&&norm(r.d)!==norm(r.d0))o.push({op:'mod',f:r.f,d0:r.d0,d:r.d.trim()})}
+ for(const a of d.add)if(a.f.trim())o.push({op:'add',f:a.f.trim(),d:a.d.trim()});return o}
+const opTxt=o=>o.op==='add'?'aggiunto '+esc(o.f)+' '+esc(o.d||''):o.op==='sosp'?'sospeso '+esc(o.f):'modificato '+esc(o.f)+' '+esc(o.d0||'')+' → '+esc(o.d||'');
+function renderNota(){const p=P(),d=S.draft;if(!p||!d){S.scr='paz';return render()}
+ header('Contatto telefonico','');
+ $('#m').innerHTML=`<div class="card"><div class="nm"><b>${esc(pname(p))}</b></div>
+  <div class="row"><div style="flex:1"><label>Data</label><input type="date" value="${d.data}" onchange="S.draft.data=this.value"></div><div style="width:120px"><label>Ora</label><input type="time" value="${d.ora}" onchange="S.draft.ora=this.value"></div></div>
+  <label>Notizie riferite dal paziente</label><textarea autocapitalize="sentences" oninput="S.draft.not=this.value">${esc(d.not)}</textarea>
+  <label>Valutazione</label><textarea autocapitalize="sentences" oninput="S.draft.val=this.value" style="min-height:60px">${esc(d.val)}</textarea>
+  <label>Indicazioni date</label><textarea autocapitalize="sentences" oninput="S.draft.ind=this.value" style="min-height:60px">${esc(d.ind)}</textarea></div>
+ <div class="card"><h2>Terapia</h2><p class="small muted" style="margin:0 0 4px">Tocca solo i farmaci che cambiano.</p><div id="drows"></div>
+  <div id="dadd"></div><button class="btn" onclick="S.draft.add.push({f:'',d:''});drawAdd();setTimeout(()=>{const a=document.querySelectorAll('#dadd input[data-k=f]');a[a.length-1]?.focus()},30)">+ Aggiungi farmaco</button></div>
+ <div class="card"><button class="btn pri" onclick="saveNota()">Salva la nota su Google Drive</button>
+  <p class="small muted" style="margin:4px 0 0">Si apre la condivisione di Android: scegli <b>Drive</b> (Salva su Drive) e la cartella <b>dal-telefono</b> dentro la cartella dello smartphone. Il PC la importerà alla prossima apertura del programma.</p>
+  <button class="btn" onclick="history.back()">Annulla</button></div>`;drawRows();drawAdd()}
+function drawRows(){const d=S.draft;$('#drows').innerHTML=d.rows.length?d.rows.map((r,i)=>`<div class="drug ${r.st==='sosp'?'sosp':''}"><div class="nm">${esc(r.f)} <span class="muted" style="font-weight:400">${esc(r.d0)}</span></div>
+ <div class="seg"><button class="${r.st==='='?'on ok':''}" onclick="rowSt(${i},'=')">Invariato</button><button class="${r.st==='mod'?'on':''}" onclick="rowSt(${i},'mod')">Modifica</button><button class="${r.st==='sosp'?'on':''}" onclick="rowSt(${i},'sosp')">Sospendi</button></div>
+ ${r.st==='mod'?`<input type="text" value="${esc(r.d)}" placeholder="Nuovo dosaggio e posologia" oninput="S.draft.rows[${i}].d=this.value" id="rd${i}">`:''}</div>`).join(''):'<p class="muted">Nessun farmaco in corso.</p>'}
+function rowSt(i,st){S.draft.rows[i].st=st;if(st!=='mod')S.draft.rows[i].d=S.draft.rows[i].d0;drawRows();if(st==='mod')setTimeout(()=>{const e=$('#rd'+i);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},30)}
+function drawAdd(){$('#dadd').innerHTML=S.draft.add.map((a,i)=>`<div class="drug"><div class="row"><b style="flex:1">Nuovo farmaco</b><button class="btn sm" onclick="S.draft.add.splice(${i},1);drawAdd()">✕</button></div>
+ <input type="text" data-k="f" value="${esc(a.f)}" placeholder="Farmaco (es. Bisoprololo)" oninput="S.draft.add[${i}].f=this.value" autocapitalize="words">
+ <input type="text" value="${esc(a.d)}" placeholder="Dosaggio e posologia (es. 2,5 mg 1 cp ore 8)" oninput="S.draft.add[${i}].d=this.value"></div>`).join('')}
+async function saveNota(){const p=P(),d=S.draft;const o=ops();
+ if(!d.not.trim()&&!d.val.trim()&&!d.ind.trim()&&!o.length){alert('La nota è vuota.');return}
+ if(d.rows.some(r=>r.st==='mod'&&!r.d.trim())){alert('Scrivi il nuovo dosaggio dei farmaci da modificare, oppure tocca «Invariato».');return}
+ const ter=[];for(const r of d.rows){if(r.st==='sosp')continue;ter.push({f:r.f,d:r.st==='mod'?r.d.trim():r.d0})}for(const a of d.add)if(a.f.trim())ter.push({f:a.f.trim(),d:a.d.trim()});
+ const x={id:rid(),pid:p.id,paz:pname(p),data:d.data||todayISO(),ora:d.ora||'',not:d.not.trim(),val:d.val.trim(),ind:d.ind.trim(),ter0:p.ter,ops:o,ter,ts:new Date().toISOString(),disp:'smartphone'};
+ const env=JSON.stringify({app:'ambulatorio-cardiologico',tipo:'nota-telefono',formato:1,salt:S.env.salt,data:b64(await encBytes(TE.encode(JSON.stringify(x)),S.key))});
+ const t=new Date(),name=`nota-telefono-${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}-${x.id.slice(0,4)}.txt`;
+ const file=new File([env],name,{type:'text/plain'});
+ let ok=false;
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Nota contatto telefonico'});ok=true}catch(e){if(e.name==='AbortError'){if(!confirm('Condivisione annullata. Vuoi invece scaricare il file nei Download (poi lo carichi tu nella cartella dal-telefono di Drive)?'))return}}}
+ if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  alert('Il file «'+name+'» è nei Download. Caricalo nella cartella «dal-telefono» di Google Drive (app Drive → + → Carica).')}
+ S.sent.push(x);S.draft=null;history.back()}
+
+render();
+</script>
+</body>
+</html>
