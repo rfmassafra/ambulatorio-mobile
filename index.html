@@ -71,7 +71,7 @@ a.call{color:inherit}
 <body>
 <header><h1 id="ttl">Ambulatorio</h1><span id="hbtn"></span></header>
 <main id="m"></main>
-<input type="file" id="fpick" class="hidden">
+<input type="file" id="fpick" class="hidden" accept=".dati">
 <script>
 'use strict';
 /* ---------- stato (solo in memoria) ---------- */
@@ -99,10 +99,10 @@ async function encBytes(buf,key){const iv=crypto.getRandomValues(new Uint8Array(
 async function decBytes(buf,key){const a=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))}
 
 /* ---------- navigazione (il tasto «indietro» di Android funziona) ---------- */
-function go(scr,extra){Object.assign(S,extra||{});S.scr=scr;history.pushState({scr,pid:S.pid},'');render();scrollTo(0,0)}
+function go(scr,extra){Object.assign(S,extra||{});S.scr=scr;history.pushState({scr,pid:S.pid,vi:S.vi},'');render();scrollTo(0,0)}
 addEventListener('popstate',e=>{if(!S.data){render();return}
  if(S.scr==='nota'&&S.draft&&draftDirty()&&!confirm('Uscire dalla nota senza salvarla?')){history.pushState({scr:'nota'},'');return}
- const st=e.state||{scr:'list'};S.scr=st.scr==='nota'&&!S.draft?'paz':(st.scr||'list');if(st.pid)S.pid=st.pid;if(S.scr==='start'||S.scr==='pw')S.scr='list';render()});
+ const st=e.state||{scr:'list'};S.scr=st.scr==='nota'&&!S.draft?'paz':(st.scr||'list');if(st.pid)S.pid=st.pid;if(st.vi!=null)S.vi=st.vi;if(S.scr==='start'||S.scr==='pw')S.scr='list';render()});
 
 /* ---------- blocco automatico ---------- */
 ['touchstart','keydown','scroll','click'].forEach(ev=>addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
@@ -137,6 +137,7 @@ function render(){const m=$('#m');
   <button class="btn" onclick="$('#fpick').click()">Scegli un altro file</button></div>`;setTimeout(()=>$('#pw')?.focus(),50);return}
  if(S.scr==='paz')return renderPaz();
  if(S.scr==='nota')return renderNota();
+ if(S.scr==='vis')return renderVis();
  renderList()}
 
 function renderList(){header('Pazienti',`<button onclick="lock()">🔒</button>`);
@@ -146,10 +147,10 @@ function renderList(){header('Pazienti',`<button onclick="lock()">🔒</button>`
  <div class="card list" id="lb" style="margin-top:10px;padding:2px 12px"></div>`;listBody()}
 function listBody(){const q=norm(S.q).trim(),w=q.split(/\s+/).filter(Boolean),dig=q.replace(/\D/g,'');
  let L=S.data.pazienti.filter(p=>{if(!w.length)return true;const h=norm(pname(p)+' '+(p.n||'')+' '+(p.c||'')+' '+p.cf);return w.every(x=>h.includes(x))||(dig.length>=4&&String(p.tel||'').replace(/\D/g,'').includes(dig))});
- L.sort(w.length?(a,b)=>pname(a).localeCompare(pname(b),'it'):(a,b)=>((b.vis[0]||[''])[0]).localeCompare((a.vis[0]||[''])[0])||pname(a).localeCompare(pname(b),'it'));
+ L.sort(w.length?(a,b)=>pname(a).localeCompare(pname(b),'it'):(a,b)=>((b.vis[0]||{}).d||'').localeCompare((a.vis[0]||{}).d||'')||pname(a).localeCompare(pname(b),'it'));
  const n=L.length;L=L.slice(0,80);
  $('#lb').innerHTML=(n?'':'<p class="muted">Nessun paziente trovato.</p>')+L.map(p=>{const a=age(p.nas);return `<div class="it" onclick="go('paz',{pid:'${p.id}'})"><div style="flex:1"><div class="nm">${esc(pname(p))}${sent(p.id).length?' <span class="badge">📞 nota nuova</span>':''}</div>
- <div class="sub">${a!=null?a+' anni':''}${p.s?' · '+esc(p.s):''}${p.vis[0]?' · ultimo accesso '+fmtD(p.vis[0][0]):''}</div></div><span class="muted">›</span></div>`}).join('')
+ <div class="sub">${a!=null?a+' anni':''}${p.s?' · '+esc(p.s):''}${p.vis[0]?' · ultimo accesso '+fmtD(p.vis[0].d):''}</div></div><span class="muted">›</span></div>`}).join('')
  +(n>80?`<p class="small muted">Mostrati 80 su ${n}: scrivi per restringere.</p>`:'')+(!w.length&&n?'<p class="small muted">Ordinati per ultimo accesso.</p>':'')}
 const sent=pid=>S.sent.filter(x=>x.pid===pid);
 const P=()=>S.data.pazienti.find(p=>p.id===S.pid);
@@ -162,22 +163,33 @@ function renderPaz(){const p=P();if(!p){S.scr='list';return renderList()}
  $('#m').innerHTML=`
  <div class="card"><div class="big" style="font-size:19px">${esc(pname(p))}</div>
   <div class="muted">${a!=null?a+' anni':''}${p.nas?' · nato/a il '+fmtD(p.nas):''}${p.s?' · '+esc(p.s):''}</div>
-  ${tel.length?`<div class="row" style="margin-top:8px">${tel.map(t=>`<a class="btn sm" href="tel:${esc(t.replace(/[^\d+]/g,''))}">📞 ${esc(t)}</a>`).join('')}</div>`:''}</div>
+  ${tel.length||p.em?`<div class="row" style="margin-top:8px">${tel.map(t=>`<a class="btn sm" href="tel:${esc(t.replace(/[^\d+]/g,''))}">📞 ${esc(t)}</a>`).join('')}${p.em?`<a class="btn sm" href="mailto:${esc(p.em)}">✉ ${esc(p.em)}</a>`:''}</div>`:''}
+  ${p.cf||p.ind||p.med?`<div class="kv" style="margin-top:8px">${[['CF',p.cf],['Residenza',p.ind],['Medico',p.med]].filter(x=>x[1]).map(([k,v])=>`<span>${k}</span><span>${esc(v)}</span>`).join('')}</div>`:''}</div>
  ${(()=>{const neg=!p.all||/^\s*(nessun|nega|nka|non\s+(note|riferit|segnalat)|assenti)/i.test(p.all);return `<div class="card ${neg?'':'allergy'}"><h2>Allergie</h2>${p.all?(neg?esc(p.all):`<b>${esc(p.all)}</b>`):'<span class="muted">Nessuna segnalata</span>'}</div>`})()}
  ${sent(p.id).map(x=>`<div class="card" style="border-color:#e0b400"><h2>📞 Nota scritta ora (da importare sul PC)</h2><div class="small muted">${fmtD(x.data)} ore ${esc(x.ora)}</div>${x.not?txtBlock(x.not):''}${x.val?txtBlock(x.val):''}${x.ind?txtBlock(x.ind):''}${(x.ops||[]).length?'<div class="small">Terapia: '+x.ops.map(opTxt).join('; ')+'</div>':''}</div>`).join('')}
  <div class="card"><h2>Terapia in corso</h2>${terList(p.ter)}
   ${uv&&!uv.em&&uv.tc.length&&!same(uv.tc,p.ter)?`<p class="small warn" style="margin:8px 0 2px">Terapia consigliata nella visita del ${fmtD(uv.d)} (referto non emesso):</p>${terList(uv.tc)}`:''}</div>
  ${p.pat.length||p.fdr.length?`<div class="card"><h2>Patologie e fattori di rischio</h2>${p.pat.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}${p.fdr.map(t=>`<span class="pill g">${esc(t)}</span>`).join('')}</div>`:''}
  ${uv?`<div class="card"><h2>Ultima visita · ${fmtD(uv.d)}</h2>${uv.pa||uv.fc||uv.peso?`<div class="small muted">${[uv.pa?'PA '+esc(uv.pa)+' mmHg':'',uv.fc?'FC '+esc(uv.fc)+' bpm':'',uv.peso?'Peso '+esc(uv.peso)+' kg':''].filter(Boolean).join(' · ')}</div>`:''}
-  ${uv.conc?`<label>Conclusioni</label>${txtBlock(uv.conc)}`:''}${uv.ind?`<label>Indicazioni e follow-up</label>${txtBlock(uv.ind)}`:''}${!uv.conc&&!uv.ind?'<span class="muted">Conclusioni non compilate</span>':''}</div>`:''}
+  ${uv.rec?`<label>Anamnesi recente</label>${txtBlock(uv.rec)}`:''}${uv.conc?`<label>Conclusioni</label>${txtBlock(uv.conc)}`:''}${uv.ind?`<label>Indicazioni e follow-up</label>${txtBlock(uv.ind)}`:''}${!uv.conc&&!uv.ind&&!uv.rec?'<span class="muted">Conclusioni non compilate</span>':''}${(()=>{const i=p.vis.findIndex(v=>v.t==='Visita'&&v.d===uv.d);return i>=0?`<button class="btn sm" style="margin-top:8px" onclick="go('vis',{vi:${i}})">Visita completa ›</button>`:''})()}</div>`:''}
  ${p.ct.length?`<div class="card"><h2>Contatti</h2>${p.ct.slice(0,6).map(c=>`<div class="ct"><b>${fmtD(c.d)}</b> <span class="small muted">${esc(c.m)}${c.tel?' · dal telefono':''}</span>
   ${c.not?txtBlock(c.not):''}${c.val?`<div class="small muted" style="margin-top:4px">Valutazione</div>${txtBlock(c.val)}`:''}${c.ind?`<div class="small muted" style="margin-top:4px">Indicazioni</div>${txtBlock(c.ind)}`:''}</div>`).join('')}</div>`:''}
  ${p.lab.length?`<div class="card"><h2>Ultimi esami</h2><table>${p.lab.map(([l,v,u,d,c])=>`<tr><td>${esc(l)}</td><td class="v">${esc(v)} <span class="small muted" style="font-weight:400">${esc(u)}</span>${c?' <span class="small muted">calc.</span>':''}</td><td class="d">${fmtD(d)}</td></tr>`).join('')}</table></div>`:''}
  ${p.rem?`<div class="card"><h2>Anamnesi remota</h2>${txtBlock(p.rem)}</div>`:''}
  ${p.note?`<div class="card"><h2>Note</h2>${txtBlock(p.note)}</div>`:''}
- <div class="card"><h2>Anagrafica</h2><div class="kv">${[['CF',p.cf],['Email',p.em],['Residenza',p.ind],['Medico',p.med]].filter(x=>x[1]).map(([k,v])=>`<span>${k}</span><span>${esc(v)}</span>`).join('')||'<span class="muted">—</span>'}</div></div>
- ${p.vis.length?`<div class="card"><h2>Accessi</h2><div class="small">${p.vis.map(v=>fmtD(v[0])+' '+esc(v[1])).join('<br>')}</div></div>`:''}
+ ${p.vis.length?`<div class="card list" style="padding-bottom:2px"><h2>Tutte le visite e i contatti</h2>${p.vis.map((v,i)=>`<div class="it" onclick="go('vis',{vi:${i}})"><div style="flex:1"><span class="nm">${fmtD(v.d)}</span> <span class="sub">${esc(v.t)}${v.conc?' · '+esc(v.conc.slice(0,60))+(v.conc.length>60?'…':''):''}</span></div><span class="muted">›</span></div>`).join('')}</div>`:''}
  <button class="btn pri fab" onclick="newNota()">+ Contatto telefonico</button>`}
+
+/* ---------- visita completa ---------- */
+function renderVis(){const p=P(),v=p&&p.vis[S.vi];if(!v){S.scr='paz';return render()}
+ header(fmtD(v.d)+' · '+v.t,`<button onclick="lock()">🔒</button>`);
+ const sec=(l,t)=>t?`<label>${l}</label>${txtBlock(t)}`:'';
+ const par=[v.pa?'PA '+esc(v.pa)+' mmHg':'',v.fc?'FC '+esc(v.fc)+' bpm':'',v.spo2?'SpO₂ '+esc(v.spo2)+'%':'',v.peso?'Peso '+esc(v.peso)+' kg':''].filter(Boolean).join(' · ');
+ $('#m').innerHTML=`<div class="card"><div class="nm"><b>${esc(pname(p))}</b></div><div class="small muted">${fmtD(v.d)} · ${esc(v.t)}${v.t==='Visita'&&!v.em?' · referto non emesso':''}</div>
+  ${sec('Motivo',v.mot)}${sec(v.t==='Visita'?'Anamnesi recente':'Notizie riferite',v.rec)}${par?`<label>Parametri</label><div>${par}</div>`:''}${sec('Esame obiettivo',v.eo)}${sec('ECG',v.ecg)}</div>
+ ${v.ex.map(([t,x,c])=>`<div class="card"><h2>${esc(t)}</h2>${x?txtBlock(x):''}${c?`<label>Conclusioni</label>${txtBlock(c)}`:''}${!x&&!c?'<span class="muted">—</span>':''}</div>`).join('')}
+ <div class="card">${sec('Osservazioni',v.oss)}${sec(v.t==='Visita'?'Conclusioni':'Valutazione',v.conc)}<label>Terapia</label>${terList(v.tc)}${sec('Note alla terapia',v.tn)}${sec('Indicazioni e follow-up',v.ind)}</div>
+ <button class="btn" onclick="history.back()">‹ Torna al paziente</button>`}
 
 /* ---------- nota di contatto telefonico ---------- */
 function newNota(){const p=P();S.draft={data:todayISO(),ora:nowHM(),not:'',val:'',ind:'',rows:p.ter.map(t=>({f:t.f,d0:t.d,d:t.d,st:'='})),add:[]};go('nota')}
